@@ -13,5 +13,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+            <provider android:name="id.dhloader.FileServeProvider"
+            android:authorities="id.dhloader.files"
+            android:exported="true"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

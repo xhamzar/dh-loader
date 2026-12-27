@@ -15,6 +15,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import android.net.Uri;
 
 public final class MainActivity extends Activity {
     private static final String MINECRAFT_PACKAGE = "com.mojang.minecraftpe";
@@ -48,7 +51,7 @@ public final class MainActivity extends Activity {
         TextView title = label("DH Loader", 32, INK, true);
         title.setPadding(0, dp(10), 0, dp(5));
         page.addView(title);
-        TextView subtitle = label("Launcher dasar untuk eksperimen Distant Horizons", 15, MUTED, false);
+        TextView subtitle = label("DH Horizon: resource pack levels 48 + native .so mandiri", 15, MUTED, false);
         page.addView(subtitle);
 
         LinearLayout card = new LinearLayout(this);
@@ -77,6 +80,14 @@ public final class MainActivity extends Activity {
         page.addView(launch, launchLp);
         launch.setOnClickListener(v -> launchMinecraft());
 
+        Button pack = secondaryButton("Pasang Resource Pack (levels 48)");
+        page.addView(pack, buttonLp());
+        pack.setOnClickListener(v -> openAsset("DH-RenderDistance48.mcpack"));
+
+        Button so = secondaryButton("Ekspor Native .so Mandiri");
+        page.addView(so, buttonLp());
+        so.setOnClickListener(v -> openAsset("libdhhorizon-standalone.so"));
+
         LinearLayout instance = new LinearLayout(this);
         instance.setOrientation(LinearLayout.VERTICAL);
         instance.setPadding(dp(16), dp(14), dp(16), dp(14));
@@ -87,11 +98,11 @@ public final class MainActivity extends Activity {
         instanceLp.topMargin = dp(16);
         page.addView(instance, instanceLp);
         instance.addView(label("INSTANCE TERPISAH", 11, Color.rgb(53, 91, 67), true));
-        TextView instanceText = label("Data DH Loader disimpan sendiri di penyimpanan privat aplikasi: files/instance/ (config, logs, mods). Belum mengubah data Minecraft.", 13, INK, false);
+        TextView instanceText = label("Paket DH Horizon ada di dalam APK ini: resource pack levels [8,12,16,24,48] dan .so native mandiri probe+patch berpengaman anchor hamzar.", 13, INK, false);
         instanceText.setPadding(0, dp(7), 0, 0);
         instance.addView(instanceText);
 
-        TextView note = label("Tahap 1 hanya membuka Minecraft melalui intent launcher biasa. Belum ada injeksi atau pemuatan mod.", 12, MUTED, false);
+        TextView note = label("Urutan: pasang resource pack, aktifkan di Global Resources, nyalakan Vibrant Visuals, lalu Launch. .so butuh pemuat di dalam proses game.", 12, MUTED, false);
         note.setPadding(0, dp(18), 0, 0);
         page.addView(note);
         setContentView(page);
@@ -117,6 +128,40 @@ public final class MainActivity extends Activity {
         }
         try { startActivity(launch); }
         catch (Exception e) { Toast.makeText(this, "Minecraft gagal dibuka: " + e.getMessage(), Toast.LENGTH_LONG).show(); }
+    }
+
+    private LinearLayout.LayoutParams buttonLp() {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(50));
+        lp.topMargin = dp(10);
+        return lp;
+    }
+
+    private Button secondaryButton(String text) {
+        Button b = new Button(this);
+        b.setText(text); b.setTextSize(15); b.setTextColor(INK); b.setAllCaps(false);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.WHITE); bg.setCornerRadius(dp(12));
+        b.setBackground(bg);
+        return b;
+    }
+
+    private void openAsset(String name) {
+        try {
+            File dir = new File(getCacheDir(), "shared");
+            dir.mkdirs();
+            File out = new File(dir, name);
+            try (InputStream in = getAssets().open(name); FileOutputStream os = new FileOutputStream(out)) {
+                byte[] buf = new byte[8192]; int n;
+                while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+            }
+            Uri uri = Uri.parse("content://id.dhloader.files/" + name);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/octet-stream");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(intent, name));
+        } catch (Exception e) {
+            Toast.makeText(this, "Gagal membuka " + name + ": " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private TextView label(String text, int sp, int color, boolean bold) {
