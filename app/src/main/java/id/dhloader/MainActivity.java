@@ -78,13 +78,13 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams launchLp = new LinearLayout.LayoutParams(-1, dp(54));
         launchLp.topMargin = dp(18);
         page.addView(launch, launchLp);
-        launch.setOnClickListener(v -> launchMinecraft());
+        launch.setOnClickListener(v -> launchAll());
 
-        Button pack = secondaryButton("Pasang Resource Pack (levels 48)");
+        Button pack = secondaryButton("Pasang ulang resource pack");
         page.addView(pack, buttonLp());
         pack.setOnClickListener(v -> openAsset("DH-RenderDistance48.mcpack"));
 
-        Button so = secondaryButton("Ekspor Native .so Mandiri");
+        Button so = secondaryButton("Ekspor native .so");
         page.addView(so, buttonLp());
         so.setOnClickListener(v -> openAsset("libdhhorizon-standalone.so"));
 
@@ -102,7 +102,7 @@ public final class MainActivity extends Activity {
         instanceText.setPadding(0, dp(7), 0, 0);
         instance.addView(instanceText);
 
-        TextView note = label("Urutan: pasang resource pack, aktifkan di Global Resources, nyalakan Vibrant Visuals, lalu Launch. .so butuh pemuat di dalam proses game.", 12, MUTED, false);
+        TextView note = label("Pencet Launch saja. Pertama kali pack dipasang ke Minecraft (aktifkan sekali di Global Resources + Vibrant Visuals), berikutnya Launch langsung masuk game.", 12, MUTED, false);
         note.setPadding(0, dp(18), 0, 0);
         page.addView(note);
         setContentView(page);
@@ -118,6 +118,17 @@ public final class MainActivity extends Activity {
             status.setText("Belum terpasang");
         }
         return status;
+    }
+
+    private void launchAll() {
+        android.content.SharedPreferences prefs = getSharedPreferences("dh", MODE_PRIVATE);
+        if (!prefs.getBoolean("packSent", false)) {
+            prefs.edit().putBoolean("packSent", true).apply();
+            Toast.makeText(this, "Memasang resource pack ke Minecraft. Aktifkan sekali di Global Resources, lalu kembali dan pencet Launch lagi.", Toast.LENGTH_LONG).show();
+            openAsset("DH-RenderDistance48.mcpack");
+            return;
+        }
+        launchMinecraft();
     }
 
     private void launchMinecraft() {
