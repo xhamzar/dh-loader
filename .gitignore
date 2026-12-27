@@ -6,3 +6,4 @@ local.properties
 *.apk
 !DH-RenderDistance48.mcpack
 qa-first.png
+native-mod/build/

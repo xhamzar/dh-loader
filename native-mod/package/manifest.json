@@ -1,0 +1,11 @@
+{
+  "type": "preload-native",
+  "name": "DH Horizon",
+  "author": "Driyan & Cia",
+  "description": "Native probe anchor render-distance (1.26.71.1) + resource pack override levels sampai 48. Kombinasi native + resource pack.",
+  "version": "0.1.0",
+  "entry": "libdhhorizon.so",
+  "minecraft_versions": ["1.26.71.1"],
+  "overwrite_files": [],
+  "overwrite_folders": []
+}
