@@ -4,14 +4,29 @@
     "name": "DH Render Distance 48",
     "description": "Tes override render_distance_levels Android sampai 48 chunk (deferred/Vibrant Visuals)",
     "uuid": "b7e2c9a4-3f1d-4c8e-9a5b-2d6f0e1a4c37",
-    "version": [1, 0, 0],
-    "min_engine_version": [1, 21, 0]
+    "version": [
+      1,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
   },
   "modules": [
     {
       "type": "resources",
       "uuid": "c8f3d0b5-4a2e-4d9f-8b6c-3e7a1f2b5d48",
-      "version": [1, 0, 0]
+      "version": [
+        1,
+        0,
+        1
+      ]
     }
+  ],
+  "capabilities": [
+    "pbr"
   ]
 }
