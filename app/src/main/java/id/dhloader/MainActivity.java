@@ -102,7 +102,7 @@ public final class MainActivity extends Activity {
         instanceText.setPadding(0, dp(7), 0, 0);
         instance.addView(instanceText);
 
-        TextView note = label("Pencet Launch saja. Pertama kali pack dipasang ke Minecraft (aktifkan sekali di Global Resources + Vibrant Visuals), berikutnya Launch langsung masuk game.", 12, MUTED, false);
+        TextView note = label("Pencet Launch saja. Pertama kali pilih options.txt Minecraft sekali, sesudah itu Launch menulis graphics_mode Vibrant Visuals + horizon 768 blok lalu masuk game.", 12, MUTED, false);
         note.setPadding(0, dp(18), 0, 0);
         page.addView(note);
         setContentView(page);
@@ -120,8 +120,67 @@ public final class MainActivity extends Activity {
         return status;
     }
 
+    private static final int REQ_OPTIONS = 42;
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_OPTIONS && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            try {
+                getContentResolver().takePersistableUriPermission(uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } catch (Exception ignored) {}
+            getSharedPreferences("dh", MODE_PRIVATE).edit().putString("optionsUri", uri.toString()).apply();
+            if (applyOptions(uri)) {
+                Toast.makeText(this, "Vibrant Visuals + horizon 768 blok ditulis. Pencet Launch.", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    private boolean applyOptions(Uri uri) {
+        try {
+            StringBuilder sb = new StringBuilder();
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                byte[] buf = new byte[8192]; int n;
+                while (in != null && (n = in.read(buf)) > 0) sb.append(new String(buf, 0, n, "UTF-8"));
+            }
+            java.util.Map<String,String> set = new java.util.LinkedHashMap<>();
+            set.put("graphics_mode", "2");
+            set.put("deferred_viewdistance", "768");
+            set.put("gfx_viewdistance", "768");
+            set.put("graphics_mode_switch", "1");
+            StringBuilder out = new StringBuilder();
+            for (String line : sb.toString().split("\n")) {
+                String key = line.contains(":") ? line.substring(0, line.indexOf(':')) : line;
+                if (set.containsKey(key)) { out.append(key).append(':').append(set.remove(key)).append('\n'); }
+                else if (!line.isEmpty()) out.append(line).append('\n');
+            }
+            for (java.util.Map.Entry<String,String> e : set.entrySet()) {
+                out.append(e.getKey()).append(':').append(e.getValue()).append('\n');
+            }
+            try (java.io.OutputStream os = getContentResolver().openOutputStream(uri, "wt")) {
+                os.write(out.toString().getBytes("UTF-8"));
+            }
+            return true;
+        } catch (Exception e) {
+            Toast.makeText(this, "Gagal menulis options.txt: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            return false;
+        }
+    }
+
     private void launchAll() {
         android.content.SharedPreferences prefs = getSharedPreferences("dh", MODE_PRIVATE);
+        String optionsUri = prefs.getString("optionsUri", null);
+        if (optionsUri == null) {
+            Toast.makeText(this, "Pilih file options.txt Minecraft sekali saja: Android/data/com.mojang.minecraftpe/files/games/com.mojang/minecraftpe/options.txt", Toast.LENGTH_LONG).show();
+            Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            pick.addCategory(Intent.CATEGORY_OPENABLE);
+            pick.setType("*/*");
+            pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(pick, REQ_OPTIONS);
+            return;
+        }
+        applyOptions(Uri.parse(optionsUri));
         if (!prefs.getBoolean("packSent", false)) {
             prefs.edit().putBoolean("packSent", true).apply();
             Toast.makeText(this, "Memasang resource pack ke Minecraft. Aktifkan sekali di Global Resources, lalu kembali dan pencet Launch lagi.", Toast.LENGTH_LONG).show();
