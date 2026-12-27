@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'id.dhloader'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'id.dhloader'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    signingConfigs {
+        debug {
+            storeFile file('../dh-loader-debug.keystore')
+            storePassword 'dh-loader-debug-permanent'
+            keyAlias 'dh-loader-debug'
+            keyPassword 'dh-loader-debug-permanent'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.debug }
+        release { minifyEnabled false }
+    }
+}
